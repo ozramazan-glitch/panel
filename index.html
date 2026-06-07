@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMC Scanner Panel</title>
+    <!-- Google Fonts - Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0d19;
+            --card-bg: rgba(20, 24, 46, 0.65);
+            --primary-glow: rgba(0, 230, 118, 0.4);
+            --primary-color: #00e676;
+            --accent-color: #00b0ff;
+            --error-color: #ff5252;
+            --text-color: #f5f6fa;
+            --text-muted: #8c90aa;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --input-focus: #00e676;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 176, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 230, 118, 0.12) 0%, transparent 45%);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            padding-bottom: 40px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00e676 0%, #00b0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        /* Glass Card */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--accent-color);
+            display: inline-block;
+        }
+
+        /* Form Controls */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text-color);
+            font-size: 1rem;
+            font-weight: 400;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: var(--input-focus);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 10px rgba(0, 230, 118, 0.15);
+        }
+
+        /* Trigger Section */
+        .trigger-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+            gap: 15px;
+        }
+
+        /* Big Round Button */
+        .trigger-btn {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: none;
+            outline: none;
+            background: linear-gradient(135deg, #00e676 0%, #00c853 100%);
+            color: var(--bg-color);
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 230, 118, 0.35), 
+                        inset 0 4px 6px rgba(255, 255, 255, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            animation: pulse 2.5s infinite;
+        }
+
+        .trigger-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 5px 15px rgba(0, 230, 118, 0.25);
+        }
+
+        .trigger-btn.loading {
+            background: linear-gradient(135deg, #7c4dff 0%, #651fff 100%);
+            box-shadow: 0 10px 25px rgba(124, 77, 255, 0.35);
+            color: var(--text-color);
+            animation: none;
+            cursor: not-allowed;
+        }
+
+        .trigger-btn.success {
+            background: linear-gradient(135deg, #00e676 0%, #00b0ff 100%);
+            box-shadow: 0 10px 25px rgba(0, 230, 118, 0.4);
+            animation: none;
+        }
+
+        /* Spinner inside button */
+        .spinner {
+            display: none;
+            width: 32px;
+            height: 32px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--text-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 8px;
+        }
+
+        .btn-text {
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Status Card */
+        .status-card {
+            display: none;
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .status-card.success-style {
+            background: rgba(0, 230, 118, 0.08);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+            color: #00e676;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .status-card.error-style {
+            background: rgba(255, 82, 82, 0.08);
+            border: 1px solid rgba(255, 82, 82, 0.2);
+            color: #ff5252;
+            display: block;
+        }
+
+        /* Info boxes */
+        .info-box {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px 15px;
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .sec-warning {
+            border-left-color: var(--primary-color);
+            background: rgba(0, 230, 118, 0.02);
+        }
+
+        /* Instructions list */
+        .instructions {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.5), 0 10px 25px rgba(0, 230, 118, 0.35);
+            }
+            70% {
+                box-shadow: 0 0 0 18px rgba(0, 230, 118, 0), 0 10px 25px rgba(0, 230, 118, 0.35);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 230, 118, 0), 0 10px 25px rgba(0, 230, 118, 0.35);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px 10px;
+            }
+            .card {
+                padding: 20px;
+            }
+            header h1 {
+                font-size: 1.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>SMC Scanner</h1>
+            <p>Manüel Bulut Tetikleme Paneli</p>
+        </header>
+
+        <!-- Configuration Card -->
+        <div class="card">
+            <div class="card-title">
+                <span class="status-dot"></span>
+                <span>Bağlantı Ayarları</span>
+            </div>
+
+            <div class="form-group">
+                <label for="username">GitHub Kullanıcı Adı</label>
+                <input type="text" id="username" placeholder="Örn: ramazan-yazici">
+            </div>
+
+            <div class="form-group">
+                <label for="repo">Depo (Repository) Adı</label>
+                <input type="text" id="repo" placeholder="Örn: smc-scanner">
+            </div>
+
+            <div class="form-group">
+                <label for="token">GitHub Personal Access Token (PAT)</label>
+                <input type="password" id="token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+            </div>
+
+            <div class="form-group">
+                <label for="branch">Dal (Branch)</label>
+                <input type="text" id="branch" value="main">
+            </div>
+
+            <div class="info-box sec-warning">
+                💡 <strong>Güvenlik Notu:</strong> Bilgileriniz asla bir sunucuya gönderilmez. Doğrudan tarayıcınızın güvenli yerel hafızasında (localStorage) saklanır ve sadece GitHub API'sine istek atmak için kullanılır.
+            </div>
+        </div>
+
+        <!-- Action Card -->
+        <div class="card">
+            <div class="card-title">
+                <span class="status-dot" style="background-color: var(--primary-color); box-shadow: 0 0 10px var(--primary-color);"></span>
+                <span>Tetikleme Konsolu</span>
+            </div>
+
+            <div class="trigger-section">
+                <button id="triggerBtn" class="trigger-btn">
+                    <div id="spinner" class="spinner"></div>
+                    <span id="btnText" class="btn-text">TARAMAYI<br>BAŞLAT</span>
+                </button>
+            </div>
+
+            <!-- Status Alerts -->
+            <div id="statusCard" class="status-card"></div>
+        </div>
+
+        <!-- Instructions Card -->
+        <div class="card">
+            <div class="card-title">
+                <span>Yardım & Kurulum</span>
+            </div>
+            <div class="instructions">
+                <ol>
+                    <li>GitHub hesabınızdan `workflow` yetkisi verilmiş bir <strong>Personal Access Token (PAT)</strong> üretin.</li>
+                    <li>Bu sayfadaki tüm alanları doldurun (Sayfa otomatik olarak bilgileri hafızaya kaydedecektir).</li>
+                    <li><strong>"Taramayı Başlat"</strong> butonuna basın. GitHub Actions anında tetiklenecek ve bitince Telegram bildiriminiz gelecektir!</li>
+                </ol>
+                <div class="info-box">
+                    📱 <strong>Ana Ekrana Ekle:</strong> Telefonunuzun tarayıcısından (Safari veya Chrome) "Paylaş" butonuna basıp <strong>"Ana Ekrana Ekle" (Add to Home Screen)</strong> seçeneğini seçerek bu sayfayı bir mobil uygulama gibi kullanabilirsiniz.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const usernameInput = document.getElementById('username');
+        const repoInput = document.getElementById('repo');
+        const tokenInput = document.getElementById('token');
+        const branchInput = document.getElementById('branch');
+        const triggerBtn = document.getElementById('triggerBtn');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+        const statusCard = document.getElementById('statusCard');
+
+        // Load saved credentials
+        window.addEventListener('DOMContentLoaded', () => {
+            usernameInput.value = localStorage.getItem('smc_github_username') || '';
+            repoInput.value = localStorage.getItem('smc_github_repo') || '';
+            tokenInput.value = localStorage.getItem('smc_github_token') || '';
+            if (localStorage.getItem('smc_github_branch')) {
+                branchInput.value = localStorage.getItem('smc_github_branch');
+            }
+        });
+
+        // Auto-save credentials on input
+        const saveInputs = () => {
+            localStorage.setItem('smc_github_username', usernameInput.value.trim());
+            localStorage.setItem('smc_github_repo', repoInput.value.trim());
+            localStorage.setItem('smc_github_token', tokenInput.value.trim());
+            localStorage.setItem('smc_github_branch', branchInput.value.trim());
+        };
+
+        usernameInput.addEventListener('input', saveInputs);
+        repoInput.addEventListener('input', saveInputs);
+        tokenInput.addEventListener('input', saveInputs);
+        branchInput.addEventListener('input', saveInputs);
+
+        // Trigger action
+        triggerBtn.addEventListener('click', async () => {
+            // Read inputs
+            const username = usernameInput.value.trim();
+            const repo = repoInput.value.trim();
+            const token = tokenInput.value.trim();
+            const branch = branchInput.value.trim() || 'main';
+
+            // Validate
+            if (!username || !repo || !token) {
+                showError("Lütfen Kullanıcı Adı, Depo Adı ve PAT Token alanlarını doldurun.");
+                return;
+            }
+
+            // Set loading state
+            triggerBtn.classList.add('loading');
+            triggerBtn.disabled = true;
+            spinner.style.display = 'block';
+            btnText.innerHTML = "TETİKLENİYOR...";
+            hideStatus();
+
+            // GitHub REST API Details
+            // Target workflow filename in .github/workflows/
+            const workflowFilename = 'run_scanner.yml';
+            const url = `https://api.github.com/repos/${username}/${repo}/actions/workflows/${workflowFilename}/dispatches`;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/vnd.github+json',
+                        'Authorization': `Bearer ${token}`,
+                        'X-GitHub-Api-Version': '2022-11-28',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        ref: branch
+                    })
+                });
+
+                if (response.status === 204) {
+                    showSuccess();
+                } else {
+                    const errData = await response.json().catch(() => ({}));
+                    const errMsg = errData.message || `İstek Hata Kodu: ${response.status}`;
+                    showError(`GitHub API Hatası: ${errMsg}`);
+                }
+            } catch (error) {
+                showError(`Bağlantı Hatası: İnternet bağlantınızı kontrol edin. Detay: ${error.message}`);
+            } finally {
+                // Reset loading state
+                triggerBtn.classList.remove('loading');
+                triggerBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.innerHTML = "TARAMAYI<br>BAŞLAT";
+            }
+        });
+
+        // Helper functions
+        function hideStatus() {
+            statusCard.style.display = 'none';
+            statusCard.className = 'status-card';
+        }
+
+        function showError(msg) {
+            statusCard.innerHTML = `⚠️ <strong>Hata:</strong> ${msg}`;
+            statusCard.className = 'status-card error-style';
+            statusCard.style.display = 'block';
+        }
+
+        function showSuccess() {
+            statusCard.innerHTML = `
+                <div>✅ <strong>Tetikleme Başarılı!</strong></div>
+                <div style="font-size: 0.85rem; margin-top: 4px;">GitHub Actions bulut tarayıcınızı başlattı. 1-2 dakika içinde Telegram bildirimlerinizi alacaksınız.</div>
+            `;
+            statusCard.className = 'status-card success-style';
+            statusCard.style.display = 'block';
+
+            // Flash button green briefly
+            triggerBtn.classList.add('success');
+            setTimeout(() => {
+                triggerBtn.classList.remove('success');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
